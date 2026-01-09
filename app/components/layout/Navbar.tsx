@@ -38,7 +38,7 @@ export default function Navbar() {
             </button>
           </Link>
           <Link href={"/signup"}>
-            <button className="bg-neutral-600 cursor-pointer text-black px-4 py-2 rounded-lg text-sm font-bold hover:bg-emerald-500 transition-colors flex items-center gap-1">
+            <button className="bg-neutral-600 cursor-pointer text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-emerald-500 transition-colors flex items-center gap-1">
               Get Started <ChevronRight className="w-4 h-4" />
             </button>
           </Link>

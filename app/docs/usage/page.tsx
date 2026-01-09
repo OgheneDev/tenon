@@ -29,7 +29,7 @@ export default function UsageDocs() {
       </div>
 
       <section>
-        <h2 className="text-2xl font-bold text-white mb-6 font-mono text-sm uppercase tracking-tighter text-neutral-500">
+        <h2 className="text-2xl font-bold text-white mb-6 font-mono uppercase tracking-tighter">
           Request Signature
         </h2>
         <div className="bg-[#050505] border border-neutral-800 rounded-xl overflow-hidden">
@@ -58,7 +58,10 @@ export default function UsageDocs() {
         </p>
         <div className="grid md:grid-cols-2 gap-4">
           <div className="p-4 border border-neutral-900 rounded-lg">
-            <h5 className="text-white font-bold text-xs mb-2 uppercase tracking-widest text-neutral-600">
+            <h5
+              className="
+             font-bold text-xs mb-2 uppercase tracking-widest text-white"
+            >
               Summation
             </h5>
             <p className="text-xs text-neutral-500 italic">
@@ -66,7 +69,7 @@ export default function UsageDocs() {
             </p>
           </div>
           <div className="p-4 border border-neutral-900 rounded-lg">
-            <h5 className="text-white font-bold text-xs mb-2 uppercase tracking-widest text-neutral-600">
+            <h5 className="text-white font-bold text-xs mb-2 uppercase tracking-widest">
               Reporting
             </h5>
             <p className="text-xs text-neutral-500 italic">

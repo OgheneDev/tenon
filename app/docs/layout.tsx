@@ -115,7 +115,7 @@ export default function DocsLayout({
         </div>
       </header>
 
-      <div className="flex flex-1 max-w-[1600px] w-full mx-auto relative">
+      <div className="flex flex-1 max-w-400 w-full mx-auto relative">
         {/* Desktop Sidebar / Mobile Drawer */}
         <aside
           className={`

@@ -118,7 +118,7 @@ export default function BillingDocs() {
         </section>
 
         <section id="trials-and-cancellations">
-          <h3 className="text-xl font-bold text-white mb-4 italic text-rose-400">
+          <h3 className="text-xl font-bold  mb-4 italic text-rose-400">
             Trials & Cancellations
           </h3>
           <div className="bg-[#0a0a0a] border border-neutral-800 rounded-xl p-6">
