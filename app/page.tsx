@@ -22,24 +22,48 @@ export default function TenonLanding() {
 
   return (
     <div className="min-h-screen bg-black text-white relative overflow-hidden selection:bg-emerald-500/30">
-      {/* Dynamic Background Spotlight */}
+      {/* --- Enhanced Animated Background Layer --- */}
       <div className="fixed inset-0 pointer-events-none z-0">
+        {/* 1. Base Ambient Glow (Ensures some grid is always visible) */}
         <div
-          className="absolute inset-0 transition-opacity duration-300"
+          className="absolute inset-0 opacity-40"
           style={{
-            background: `radial-gradient(circle 600px at ${mousePosition.x}px ${mousePosition.y}px, rgba(16, 185, 129, 0.08), transparent 80%)`,
+            background: `radial-gradient(circle 800px at 50% -100px, rgba(16, 185, 129, 0.05), transparent 100%)`,
           }}
         />
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#171717_1px,transparent_1px),linear-gradient(to_bottom,#171717_1px,transparent_1px)] bg-size:80px_80px mask-[radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]" />
+
+        {/* 2. Dynamic Mouse Spotlight */}
+        <div
+          className="absolute inset-0 transition-opacity duration-500 ease-out"
+          style={{
+            background: `radial-gradient(circle 500px at ${mousePosition.x}px ${mousePosition.y}px, rgba(16, 185, 129, 0.15), transparent 80%)`,
+          }}
+        />
+
+        {/* 3. High-Visibility Grid */}
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage: `
+              linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+              linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px)
+            `,
+            backgroundSize: "80px 80px",
+            maskImage: `radial-gradient(ellipse 80% 80% at 50% 0%, #000 70%, transparent 100%)`,
+            WebkitMaskImage: `radial-gradient(ellipse 80% 80% at 50% 0%, #000 70%, transparent 100%)`,
+          }}
+        />
       </div>
 
       <div className="relative z-10">
         <Navbar />
-        <Hero />
-        <Features />
-        <Workflow />
-        <Pricing />
-        <CTA />
+        <main>
+          <Hero />
+          <Features />
+          <Workflow />
+          <Pricing />
+          <CTA />
+        </main>
         <Footer />
       </div>
     </div>
