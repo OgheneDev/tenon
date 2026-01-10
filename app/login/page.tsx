@@ -5,7 +5,7 @@ import { ChevronRight, Github, Chrome } from "lucide-react";
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen py-20 bg-black text-white flex flex-col justify-center items-center px-4 relative">
+    <div className="min-h-screen py-20 bg-transperant text-white flex flex-col justify-center items-center px-4 relative">
       <div className="absolute top-0 w-full h-1 bg-linear-to-r from-transparent via-emerald-500/50 to-transparent" />
 
       <div className="w-full max-w-md">

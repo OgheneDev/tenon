@@ -93,7 +93,7 @@ export default function DocsLayout({
   }, [pathname]);
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col font-sans">
+    <div className="min-h-screen bg-transperant text-white flex flex-col font-sans">
       {/* Header */}
       <header className="h-16 border-b border-neutral-800 bg-black/80 backdrop-blur-md sticky top-0 z-60 px-4 md:px-8 flex items-center justify-between">
         <div className="flex items-center gap-4">

@@ -8,7 +8,7 @@ export default function ForgotPasswordPage() {
   const [submitted, setSubmitted] = useState(false);
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col justify-center items-center px-4 relative">
+    <div className="min-h-screen bg-transperant text-white flex flex-col justify-center items-center px-4 relative">
       <div className="w-full max-w-sm">
         {!submitted ? (
           <>
@@ -45,7 +45,7 @@ export default function ForgotPasswordPage() {
                     className="w-full bg-black border border-neutral-800 rounded-xl px-4 py-3 focus:border-emerald-500 outline-none transition-colors"
                   />
                 </div>
-                <button className="w-full bg-emerald-500 text-black py-3 rounded-xl font-bold hover:bg-emerald-400 transition-all">
+                <button className="w-full bg-emerald-500 cursor-pointer text-black py-3 rounded-xl font-bold hover:bg-emerald-400 transition-all">
                   Send Reset Link
                 </button>
               </form>

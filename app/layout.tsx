@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
+import Background from "./components/layout/Background";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -19,9 +20,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="bg-black">
       <body className={`${poppins.className} font-sans antialiased`}>
-        {children}
+        {/* Global Background UI */}
+        <Background />
+
+        {/* Main Content */}
+        <div className="relative z-10">{children}</div>
       </body>
     </html>
   );

@@ -43,7 +43,7 @@ export default function SignUpPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col lg:flex-row relative">
+    <div className="min-h-screen bg-transperant text-white flex flex-col lg:flex-row relative">
       <div className="hidden lg:flex flex-1 flex-col justify-between p-12 bg-neutral-950 border-r border-neutral-900">
         <Link href="/" className="font-bold text-xl text-emerald-500">
           Tenon
