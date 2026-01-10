@@ -80,8 +80,7 @@ export default function BillingDocs() {
             Pricing Models
           </h3>
           <p className="text-neutral-400 mb-4 leading-relaxed">
-            Your backend supports two distinct flows in{" "}
-            <code className="text-emerald-500">subscription.service.ts</code>:
+            Tenon supports two distinct billing approaches:
           </p>
           <ul className="space-y-4">
             <li className="flex gap-4">
@@ -91,11 +90,9 @@ export default function BillingDocs() {
                   Flat/Local Rate (Free Tier)
                 </strong>
                 <p className="text-sm text-neutral-400">
-                  Uses{" "}
-                  <code className="text-neutral-300">
-                    stripeSubscriptionId: free_local_...
-                  </code>
-                  . Bypasses Stripe APIs entirely to save on latency and costs.
+                  Completely bypasses external payment processors. Ideal for
+                  free tiers and internal testing—no latency or transaction
+                  costs.
                 </p>
               </div>
             </li>
@@ -106,11 +103,9 @@ export default function BillingDocs() {
                   Metered Billing (Pro/Team)
                 </strong>
                 <p className="text-sm text-neutral-400">
-                  Forwarded to Stripe via{" "}
-                  <code className="text-neutral-300">createUsageRecord</code>.
-                  Invoiced based on the{" "}
-                  <code className="text-neutral-300">usageEvents</code> table
-                  totals.
+                  Pay-per-use model that automatically tracks consumption and
+                  forwards usage data to Stripe for invoicing at the end of each
+                  billing cycle.
                 </p>
               </div>
             </li>
@@ -118,40 +113,33 @@ export default function BillingDocs() {
         </section>
 
         <section id="trials-and-cancellations">
-          <h3 className="text-xl font-bold  mb-4 italic text-rose-400">
+          <h3 className="text-xl font-bold mb-4 italic text-rose-400">
             Trials & Cancellations
           </h3>
           <div className="bg-[#0a0a0a] border border-neutral-800 rounded-xl p-6">
             <p className="text-sm text-neutral-400 mb-6">
-              Handled via{" "}
-              <code className="text-emerald-500">
-                SubscriptionController.cancel
-              </code>
-              . Supports immediate termination or end-of-period scheduling.
+              Flexible subscription management with support for immediate
+              termination or scheduled end-of-period cancellations.
             </p>
             <div className="grid md:grid-cols-2 gap-6">
               <div>
                 <h4 className="text-white text-sm font-bold mb-2">
-                  Proration Behavior
+                  Proration Handling
                 </h4>
                 <p className="text-[13px] text-neutral-500">
-                  Stripe handles proration automatically when{" "}
-                  <code className="text-neutral-300">
-                    subscriptionItems.update
-                  </code>{" "}
-                  is called during a plan change.
+                  When customers upgrade or downgrade mid-cycle, prorated
+                  charges and credits are automatically calculated based on
+                  actual usage.
                 </p>
               </div>
               <div>
                 <h4 className="text-white text-sm font-bold mb-2">
-                  Cancellation Logic
+                  Cancellation Options
                 </h4>
                 <p className="text-[13px] text-neutral-500">
-                  When{" "}
-                  <code className="text-neutral-300">immediately: true</code> is
-                  passed, we apply the{" "}
-                  <code className="text-rose-400">SUBSCRIPTION_CANCELED</code>{" "}
-                  event to the state machine.
+                  Choose between immediate termination or scheduling
+                  cancellation for the end of the billing period—useful for
+                  customer retention.
                 </p>
               </div>
             </div>

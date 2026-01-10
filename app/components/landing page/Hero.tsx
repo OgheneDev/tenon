@@ -1,4 +1,5 @@
 import { ArrowRight, Sparkles } from "lucide-react";
+import Link from "next/link";
 
 const stats = [
   { value: "Multi-tenant", label: "Support for orgs & users" },
@@ -29,13 +30,17 @@ export default function Hero() {
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center mb-20">
-          <button className="bg-emerald-500 cursor-pointer text-black px-8 py-4 rounded-xl hover:bg-emerald-400 transition-all font-bold flex items-center justify-center gap-2 group shadow-lg shadow-emerald-500/20">
-            Start Free Trial
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </button>
-          <button className="bg-neutral-900 border cursor-pointer border-neutral-800 text-white px-8 py-4 rounded-xl hover:border-neutral-600 transition-all font-bold">
-            View Documentation
-          </button>
+          <Link href={"/signup"}>
+            <button className="bg-emerald-500 cursor-pointer text-black px-8 py-4 rounded-xl hover:bg-emerald-400 transition-all font-bold flex items-center justify-center gap-2 group shadow-lg shadow-emerald-500/20">
+              Get Started
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </button>
+          </Link>
+          <Link href={"/docs"}>
+            <button className="bg-neutral-900 border cursor-pointer border-neutral-800 text-white px-8 py-4 rounded-xl hover:border-neutral-600 transition-all font-bold">
+              View Documentation
+            </button>
+          </Link>
         </div>
 
         {/* Code Terminal */}

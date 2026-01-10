@@ -15,122 +15,109 @@ export default function WebhooksDocs() {
       <header>
         <h1 className="text-4xl font-extrabold text-white mb-4">Webhooks</h1>
         <p className="text-lg text-neutral-400">
-          Sync your application state with Stripe payment events and billing
-          lifecycle changes.
+          Keep your application synchronized with real-time payment events and
+          subscription changes from Stripe.
         </p>
       </header>
 
       {/* Overview Section */}
       <section id="overview" className="scroll-mt-24">
-        <h2 className="text-2xl font-bold text-white mb-4">Overview</h2>
+        <h2 className="text-2xl font-bold text-white mb-4">
+          How Webhooks Work
+        </h2>
         <p className="text-neutral-400 leading-relaxed">
-          Tenon uses webhooks to ensure your local database stays in sync with
-          Stripe. When a payment fails, a subscription renews, or a trial ends,
-          Stripe sends an HTTP <code className="text-emerald-400">POST</code>{" "}
-          request to your webhook endpoint.
+          When important events occur in Stripe—like successful payments, failed
+          charges, or subscription cancellations, Stripe sends secure HTTP
+          notifications to Tenon's webhook endpoint. This ensures your
+          organization's subscription status and billing information are always
+          up to date.
         </p>
         <div className="mt-6 p-4 bg-neutral-900 border border-neutral-800 rounded-xl flex items-center justify-between">
           <div>
             <span className="text-[10px] text-neutral-500 uppercase font-bold block mb-1">
-              Endpoint URL
+              Webhook Endpoint
             </span>
             <code className="text-emerald-500 font-mono">
               https://api.tenon.dev/v1/stripe/webhook
             </code>
           </div>
           <div className="px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded text-emerald-500 text-xs font-bold">
-            POST ONLY
+            SECURE POST
           </div>
         </div>
       </section>
 
-      {/* Signature Verification */}
+      {/* Security */}
       <section id="signature-verification" className="scroll-mt-24 space-y-4">
         <div className="flex items-center gap-3">
           <ShieldCheck className="w-6 h-6 text-emerald-500" />
           <h2 className="text-2xl font-bold text-white">
-            Signature Verification
+            Security & Verification
           </h2>
         </div>
         <p className="text-neutral-400">
-          To prevent spoofing, our{" "}
-          <code className="text-neutral-300">StripeWebhookController</code>{" "}
-          requires the{" "}
-          <code className="text-neutral-300">stripe-signature</code> header. We
-          use the raw request body to verify the HMAC signature.
+          Every webhook request is cryptographically signed by Stripe. Tenon
+          verifies this signature to ensure the notification is genuine and
+          hasn't been tampered with, protecting you from fraudulent events.
         </p>
 
         <div className="bg-black border border-neutral-800 rounded-xl p-6 font-mono text-sm leading-relaxed text-neutral-400">
           <p className="text-neutral-600 mb-2">
-            // Server-side verification logic
+            // How Tenon verifies webhook authenticity
           </p>
-          <p>
-            const event ={" "}
-            <span className="text-emerald-500">
-              stripe.webhooks.constructEvent
-            </span>
-            (
-          </p>
-          <p className="pl-4">
-            req.<span className="text-blue-400">rawBody</span>,
-          </p>
-          <p className="pl-4">
-            req.headers[
-            <span className="text-orange-300">'stripe-signature'</span>],
-          </p>
-          <p className="pl-4">process.env.STRIPE_WEBHOOK_SECRET</p>
-          <p>);</p>
+          <p>1. Extract signature from Stripe's header</p>
+          <p>2. Compare with calculated signature using your webhook secret</p>
+          <p>3. Reject any request that doesn't match exactly</p>
+          <p>4. Only process verified, legitimate events</p>
         </div>
       </section>
 
-      {/* Stripe Events Table */}
+      {/* Event Handling */}
       <section id="stripe-events" className="scroll-mt-24">
-        <h2 className="text-2xl font-bold text-white mb-6">
-          Supported Stripe Events
-        </h2>
+        <h2 className="text-2xl font-bold text-white mb-6">Events We Handle</h2>
         <div className="overflow-hidden border border-neutral-800 rounded-xl">
           <table className="w-full text-left text-sm">
             <thead className="bg-neutral-900 text-neutral-400 text-[11px] uppercase tracking-wider">
               <tr>
-                <th className="p-4 font-bold">Stripe Event</th>
-                <th className="p-4 font-bold">Internal Action</th>
+                <th className="p-4 font-bold">Event Type</th>
+                <th className="p-4 font-bold">What Happens in Tenon</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-900 text-neutral-300">
               <tr>
                 <td className="p-4 font-mono text-emerald-400 text-xs">
-                  customer.subscription.deleted
+                  Subscription Canceled
                 </td>
                 <td className="p-4">
-                  Sets status to{" "}
-                  <code className="text-xs bg-black px-1 rounded">
-                    canceled
-                  </code>{" "}
-                  in DB
+                  Organization's subscription status is updated to "canceled"
+                  and all premium features are disabled
                 </td>
               </tr>
               <tr>
                 <td className="p-4 font-mono text-emerald-400 text-xs">
-                  invoice.payment_succeeded
+                  Payment Succeeded
                 </td>
                 <td className="p-4">
-                  Updates{" "}
-                  <code className="text-xs bg-black px-1 rounded">
-                    currentPeriodEnd
-                  </code>
-                  ; resets local usage
+                  Subscription period is extended, usage counters are reset, and
+                  premium features remain active
                 </td>
               </tr>
               <tr>
                 <td className="p-4 font-mono text-emerald-400 text-xs">
-                  invoice.payment_failed
+                  Payment Failed
                 </td>
                 <td className="p-4">
-                  Triggers{" "}
-                  <code className="text-xs bg-rose-900/40 text-rose-400 px-1 rounded">
-                    past_due
-                  </code>{" "}
-                  state via State Machine
+                  Subscription enters "past due" state with automatic retry
+                  logic; users are notified
+                </td>
+              </tr>
+              <tr>
+                <td className="p-4 font-mono text-emerald-400 text-xs">
+                  Trial Ending
+                </td>
+                <td className="p-4">
+                  Organizations are notified before trial expiration;
+                  subscription transitions to paid plan
                 </td>
               </tr>
             </tbody>
@@ -138,7 +125,7 @@ export default function WebhooksDocs() {
         </div>
       </section>
 
-      {/* Failure & Retry Handling */}
+      {/* Reliability */}
       <section
         id="retry-behavior"
         className="scroll-mt-24 grid md:grid-cols-2 gap-6"
@@ -146,40 +133,39 @@ export default function WebhooksDocs() {
         <div className="p-6 bg-neutral-900/50 border border-neutral-800 rounded-2xl">
           <div className="flex items-center gap-2 mb-4 text-blue-400">
             <RefreshCcw className="w-5 h-5" />
-            <h3 className="font-bold">Retry Behavior</h3>
+            <h3 className="font-bold">Automatic Retries</h3>
           </div>
           <p className="text-sm text-neutral-400 leading-relaxed">
-            Stripe will retry delivery with exponential backoff for up to 3
-            days. Your endpoint should return a{" "}
-            <code className="text-emerald-500 font-bold">2xx</code> status
-            quickly to acknowledge receipt before processing heavy logic.
+            If Tenon's webhook endpoint is temporarily unavailable, Stripe
+            automatically retries delivery with exponential backoff for up to 3
+            days. Events are never silently dropped.
           </p>
         </div>
 
         <div className="p-6 bg-neutral-900/50 border border-neutral-800 rounded-2xl">
           <div className="flex items-center gap-2 mb-4 text-rose-400">
             <AlertTriangle className="w-5 h-5" />
-            <h3 className="font-bold">Failure Handling</h3>
+            <h3 className="font-bold">Error Handling</h3>
           </div>
           <p className="text-sm text-neutral-400 leading-relaxed">
-            Unsuccessful webhooks are recorded in the{" "}
-            <code className="text-neutral-300">auditLogs</code> table with a{" "}
-            <code className="text-rose-400">critical</code> severity. We
-            recommend monitoring for repeated{" "}
-            <code className="text-rose-400">400 Bad Request</code> errors which
-            indicate invalid signatures.
+            Failed webhook deliveries are logged for monitoring. Critical
+            payment failures trigger alerts to ensure billing issues are
+            addressed promptly.
           </p>
         </div>
       </section>
 
-      {/* Testing Section */}
+      {/* Testing */}
       <section
         id="testing"
         className="scroll-mt-24 border-t border-neutral-900 pt-10"
       >
-        <h2 className="text-2xl font-bold text-white mb-4">Local Testing</h2>
+        <h2 className="text-2xl font-bold text-white mb-4">
+          Development & Testing
+        </h2>
         <p className="text-neutral-400 mb-6">
-          Use the Stripe CLI to trigger webhook events during local development:
+          Test webhook handling during development using Stripe's CLI tool to
+          simulate real payment events:
         </p>
         <div className="bg-[#050505] rounded-lg p-4 font-mono text-xs flex items-center justify-between group border border-neutral-800">
           <span className="text-neutral-300">

@@ -18,7 +18,7 @@ export default function Navbar() {
         </div>
 
         <div className="hidden md:flex items-center gap-8">
-          {["Features", "Pricing", "Docs", "Blog"].map((item) => (
+          {["Features", "Pricing", "Docs"].map((item) => (
             <a
               key={item}
               href={
@@ -55,7 +55,7 @@ export default function Navbar() {
       {/* Mobile Menu */}
       {isOpen && (
         <div className="md:hidden absolute top-16 w-full bg-black border-b border-neutral-800 p-4 space-y-4 animate-in slide-in-from-top duration-300">
-          {["Features", "Pricing", "Docs", "Blog"].map((item) => (
+          {["Features", "Pricing", "Docs"].map((item) => (
             <a
               key={item}
               href={

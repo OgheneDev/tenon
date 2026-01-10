@@ -77,32 +77,56 @@ export default function SecurityDocs() {
           <div className="p-2 bg-rose-500/10 rounded-lg">
             <ShieldAlert className="w-6 h-6 text-rose-500" />
           </div>
-          <h2 className="text-3xl font-bold text-white">Threat Detection</h2>
+          <h2 className="text-3xl font-bold text-white">
+            Security Monitoring & Threat Detection
+          </h2>
         </div>
 
         <div className="bg-neutral-900/30 border border-neutral-800 rounded-2xl p-8">
           <p className="text-neutral-400 mb-6">
-            The <code>SecurityMonitoringService</code> analyzes login patterns
-            in real-time to mitigate automated attacks.
+            Tenon continuously monitors login activity and API usage to detect
+            suspicious patterns and protect your organization from security
+            threats.
           </p>
           <div className="grid md:grid-cols-2 gap-4">
             <div className="p-4 bg-black rounded-xl border border-neutral-800">
               <h4 className="text-rose-400 font-bold text-sm mb-2">
-                Brute Force Mitigation
+                Brute Force Protection
               </h4>
               <p className="text-xs text-neutral-500">
-                Automatically flags accounts after 5 failed attempts within 15
-                minutes, triggering a <code>brute_force_attempt</code> security
-                alert.
+                Automatically detects and flags accounts after multiple failed
+                login attempts, preventing unauthorized access through repeated
+                guessing.
               </p>
             </div>
             <div className="p-4 bg-black rounded-xl border border-neutral-800">
               <h4 className="text-blue-400 font-bold text-sm mb-2">
-                Anomalous IP Detection
+                Suspicious Activity Detection
               </h4>
               <p className="text-xs text-neutral-500">
-                Detects concurrent login attempts from multiple geographic IPs
-                for a single account.
+                Identifies unusual patterns like simultaneous logins from
+                different geographic locations or abnormal API usage spikes.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-6 grid md:grid-cols-2 gap-4">
+            <div className="p-4 bg-black rounded-xl border border-neutral-800">
+              <h4 className="text-emerald-400 font-bold text-sm mb-2">
+                Real-time Alerts
+              </h4>
+              <p className="text-xs text-neutral-500">
+                Security incidents generate immediate alerts with severity
+                levels ranging from informational to critical threats.
+              </p>
+            </div>
+            <div className="p-4 bg-black rounded-xl border border-neutral-800">
+              <h4 className="text-purple-400 font-bold text-sm mb-2">
+                Historical Analysis
+              </h4>
+              <p className="text-xs text-neutral-500">
+                Comprehensive logging enables investigation of past security
+                events and trend analysis to improve protection over time.
               </p>
             </div>
           </div>

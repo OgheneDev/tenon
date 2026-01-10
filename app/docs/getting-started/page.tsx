@@ -80,22 +80,20 @@ export default function GettingStarted() {
           Authentication model
         </h2>
         <p className="text-neutral-400 mb-6 leading-relaxed">
-          Tenon uses API key–based authentication. Our backend utilizes{" "}
-          <code className="text-emerald-400 bg-emerald-500/10 px-1 rounded text-sm">
-            tenantMiddleware
-          </code>{" "}
-          to ensure every key is scoped to exactly one organization.
+          Tenon uses API key–based authentication. Every API key is
+          automatically scoped to exactly one organization, ensuring complete
+          data isolation between customers.
         </p>
 
         <div className="space-y-4">
           <div className="flex gap-4 p-4 bg-blue-500/5 border border-blue-500/20 rounded-xl">
             <Info className="w-5 h-5 text-blue-400 shrink-0" />
             <p className="text-sm text-blue-200/80">
-              API keys are <strong>write-only</strong>. The{" "}
-              <code className="text-blue-300">rawKey</code> is only shown once
-              during the{" "}
-              <code className="text-blue-300">ApiKeyController.create</code>{" "}
-              execution.
+              API keys are <strong>write-only</strong>. When you create a new
+              API key, the full unhashed key appears only once during creation
+              and is never stored in our database. We only store a secure
+              cryptographic hash, so even we cannot see your original key after
+              creation.
             </p>
           </div>
         </div>

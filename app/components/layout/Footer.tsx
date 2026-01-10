@@ -1,10 +1,43 @@
 import { Github, Twitter, Linkedin } from "lucide-react";
+import Link from "next/link";
 
 const footerLinks = {
-  Product: ["Features", "Pricing", "Docs", "API Reference"],
-  Developers: ["Getting Started", "Authentication", "Webhooks", "SDKs"],
-  Legal: ["Privacy", "Terms", "Security"],
+  Product: [
+    { name: "Features", path: "/features" },
+    { name: "Pricing", path: "/pricing" },
+    { name: "Docs", path: "/docs" },
+    { name: "API Reference", path: "/docs/api" },
+  ],
+  Developers: [
+    { name: "Getting Started", path: "/docs/getting-started" },
+    { name: "Authentication", path: "/docs/authentication" },
+    { name: "Webhooks", path: "/docs/webhooks" },
+    { name: "SDKs", path: "/docs/sdks" },
+  ],
+  Legal: [
+    { name: "Privacy", path: "/privacy" },
+    { name: "Terms", path: "/terms" },
+    { name: "Security", path: "/security" },
+  ],
 };
+
+const socialLinks = [
+  {
+    icon: <Twitter className="w-5 h-5" />,
+    label: "Twitter",
+    href: "https://twitter.com/tenon",
+  },
+  {
+    icon: <Github className="w-5 h-5" />,
+    label: "GitHub",
+    href: "https://github.com/tenon",
+  },
+  {
+    icon: <Linkedin className="w-5 h-5" />,
+    label: "LinkedIn",
+    href: "https://linkedin.com/company/tenon",
+  },
+];
 
 export default function Footer() {
   return (
@@ -14,26 +47,26 @@ export default function Footer() {
           {/* Brand Column */}
           <div className="col-span-2">
             <div className="flex items-center gap-2 mb-6">
-              <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
-                <div className="w-4 h-4 bg-black rounded-sm" />
-              </div>
-              <span className="text-xl font-bold text-white tracking-tight">
-                Tenon
-              </span>
+              <Link href="/" className="flex items-center gap-2">
+                <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
+                  <div className="w-4 h-4 bg-black rounded-sm" />
+                </div>
+                <span className="text-xl font-bold text-white tracking-tight">
+                  Tenon
+                </span>
+              </Link>
             </div>
             <p className="text-neutral-400 mb-8 max-w-xs leading-relaxed">
               Composable billing, subscriptions, feature gating, and usage
               metering for SaaS backends.
             </p>
             <div className="flex gap-4">
-              {[
-                { icon: <Twitter className="w-5 h-5" />, label: "Twitter" },
-                { icon: <Github className="w-5 h-5" />, label: "GitHub" },
-                { icon: <Linkedin className="w-5 h-5" />, label: "LinkedIn" },
-              ].map((social) => (
+              {socialLinks.map((social) => (
                 <a
                   key={social.label}
-                  href="#"
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="w-10 h-10 bg-neutral-900 border border-neutral-800 rounded-xl flex items-center justify-center text-neutral-400 hover:border-emerald-500 hover:text-emerald-500 transition-all"
                   aria-label={social.label}
                 >
@@ -51,13 +84,13 @@ export default function Footer() {
               </h4>
               <ul className="space-y-4">
                 {links.map((link) => (
-                  <li key={link}>
-                    <a
-                      href="#"
+                  <li key={link.name}>
+                    <Link
+                      href={link.path}
                       className="text-neutral-400 hover:text-emerald-400 text-sm transition-colors"
                     >
-                      {link}
-                    </a>
+                      {link.name}
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -67,15 +100,35 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="border-t border-neutral-900 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-medium text-neutral-500">
-          <span>© Tenon. Built in public.</span>
+          <span>© {new Date().getFullYear()} Tenon. Built in public.</span>
 
-          <div className="flex gap-4">
-            <a href="#" className="hover:text-emerald-500 transition-colors">
+          <div className="flex gap-6">
+            <Link
+              href="https://github.com/tenon"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-emerald-500 transition-colors"
+            >
               GitHub
-            </a>
-            <a href="#" className="hover:text-emerald-500 transition-colors">
+            </Link>
+            <Link
+              href="/docs"
+              className="hover:text-emerald-500 transition-colors"
+            >
               Docs
-            </a>
+            </Link>
+            <Link
+              href="/status"
+              className="hover:text-emerald-500 transition-colors"
+            >
+              Status
+            </Link>
+            <Link
+              href="/contact"
+              className="hover:text-emerald-500 transition-colors"
+            >
+              Contact
+            </Link>
           </div>
         </div>
       </div>
