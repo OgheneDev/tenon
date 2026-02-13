@@ -2,11 +2,30 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Github, Chrome, ShieldCheck, Info } from "lucide-react";
+import {
+  ArrowRight,
+  Github,
+  Chrome,
+  ShieldCheck,
+  Eye,
+  EyeOff,
+} from "lucide-react";
+import { useAuthStore, useToastStore } from "../stores";
 
 export default function SignUpPage() {
-  const [password, setPassword] = useState("");
+  const [formData, setFormData] = useState({
+    fullName: "",
+    organization: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
   const [showInstructions, setShowInstructions] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const { signup, isSigningUp } = useAuthStore();
+  const { showToast } = useToastStore();
 
   // Basic Strength Logic
   const getStrength = (pass: string) => {
@@ -18,7 +37,7 @@ export default function SignUpPage() {
     return score;
   };
 
-  const strength = getStrength(password);
+  const strength = getStrength(formData.password);
   const colors = [
     "bg-neutral-800",
     "bg-red-500",
@@ -42,8 +61,125 @@ export default function SignUpPage() {
     "Include special characters (!@#$% etc.)",
   ];
 
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    // Clear error for this field when user starts typing
+    if (errors[name]) {
+      setErrors((prev) => {
+        const newErrors = { ...prev };
+        delete newErrors[name];
+        return newErrors;
+      });
+    }
+
+    // Clear confirm password error if passwords match
+    if (
+      (name === "password" && value === formData.confirmPassword) ||
+      (name === "confirmPassword" && value === formData.password)
+    ) {
+      if (errors.confirmPassword) {
+        setErrors((prev) => {
+          const newErrors = { ...prev };
+          delete newErrors.confirmPassword;
+          return newErrors;
+        });
+      }
+    }
+  };
+
+  const validateForm = (): boolean => {
+    const newErrors: Record<string, string> = {};
+
+    if (!formData.fullName.trim()) {
+      newErrors.fullName = "Full name is required";
+    }
+
+    if (!formData.organization.trim()) {
+      newErrors.organization = "Organization is required";
+    }
+
+    if (!formData.email.trim()) {
+      newErrors.email = "Email is required";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = "Please enter a valid email address";
+    }
+
+    if (!formData.password.trim()) {
+      newErrors.password = "Password is required";
+    } else if (formData.password.length < 9) {
+      newErrors.password = "Password must be at least 9 characters";
+    } else if (!/[A-Z]/.test(formData.password)) {
+      newErrors.password =
+        "Password must include at least one uppercase letter";
+    } else if (!/[0-9]/.test(formData.password)) {
+      newErrors.password = "Password must include at least one number";
+    } else if (!/[^A-Za-z0-9]/.test(formData.password)) {
+      newErrors.password =
+        "Password must include at least one special character";
+    }
+
+    if (!formData.confirmPassword.trim()) {
+      newErrors.confirmPassword = "Please confirm your password";
+    } else if (formData.password !== formData.confirmPassword) {
+      newErrors.confirmPassword = "Passwords do not match";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!validateForm()) {
+      return;
+    }
+
+    try {
+      await signup({
+        name: formData.fullName,
+        organizationName: formData.organization,
+        email: formData.email,
+        password: formData.password,
+      });
+
+      showToast("Account created successfully!", "success");
+
+      // Clear form
+      setFormData({
+        fullName: "",
+        organization: "",
+        email: "",
+        password: "",
+        confirmPassword: "",
+      });
+
+      // Redirect or show success message
+      // window.location.href = "/app";
+    } catch (error: any) {
+      showToast(
+        error?.response?.data?.message ||
+          "Failed to create account. Please try again.",
+        "error"
+      );
+    }
+  };
+
+  const togglePasswordVisibility = () => {
+    setShowPassword(!showPassword);
+  };
+
+  const toggleConfirmPasswordVisibility = () => {
+    setShowConfirmPassword(!showConfirmPassword);
+  };
+
   return (
-    <div className="min-h-screen bg-transperant text-white flex flex-col lg:flex-row relative">
+    <div className="min-h-screen bg-transparent text-white flex flex-col lg:flex-row relative">
       <div className="hidden lg:flex flex-1 flex-col justify-between p-12 bg-neutral-950 border-r border-neutral-900">
         <Link href="/" className="font-bold text-xl text-emerald-500">
           Tenon
@@ -75,52 +211,125 @@ export default function SignUpPage() {
             Join the developers building modern billing.
           </p>
 
-          <div className="grid grid-cols-2 gap-4 mb-8">
-            <button className="flex items-center cursor-pointer justify-center gap-2 bg-neutral-900 border border-neutral-800 py-3 rounded-xl hover:bg-neutral-800 transition-all">
-              <Github className="w-5 h-5" /> GitHub
-            </button>
-            <button className="flex items-center cursor-pointer justify-center gap-2 bg-neutral-900 border border-neutral-800 py-3 rounded-xl hover:bg-neutral-800 transition-all">
-              <Chrome className="w-5 h-5" /> Google
-            </button>
-          </div>
-
-          <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
+          <form className="space-y-4" onSubmit={handleSubmit}>
             <div className="grid grid-cols-2 gap-4">
-              <input
-                type="text"
-                placeholder="Full Name"
-                className="bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-3 focus:border-emerald-500 outline-none"
-              />
-              <input
-                type="text"
-                placeholder="Organization"
-                className="bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-3 focus:border-emerald-500 outline-none"
-              />
-            </div>
-            <input
-              type="email"
-              placeholder="Work email"
-              className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-3 focus:border-emerald-500 outline-none"
-            />
-
-            <div className="space-y-2">
-              <div className="relative">
+              <div>
                 <input
-                  type="password"
-                  placeholder="Password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  onFocus={() => setShowInstructions(true)}
-                  onBlur={() => setShowInstructions(false)}
-                  className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-3 focus:border-emerald-500 outline-none pr-10"
+                  type="text"
+                  name="fullName"
+                  value={formData.fullName}
+                  onChange={handleChange}
+                  placeholder="Full Name"
+                  className={`w-full bg-neutral-900 border rounded-xl px-4 py-3 focus:border-emerald-500 outline-none ${
+                    errors.fullName ? "border-red-500" : "border-neutral-800"
+                  }`}
                 />
-                <button
-                  type="button"
-                  className="absolute right-3 top-3 text-neutral-500 hover:text-neutral-300"
-                  onClick={() => setShowInstructions(!showInstructions)}
-                >
-                  <Info className="w-5 h-5" />
-                </button>
+                {errors.fullName && (
+                  <p className="text-red-500 text-sm mt-1">{errors.fullName}</p>
+                )}
+              </div>
+              <div>
+                <input
+                  type="text"
+                  name="organization"
+                  value={formData.organization}
+                  onChange={handleChange}
+                  placeholder="Organization"
+                  className={`w-full bg-neutral-900 border rounded-xl px-4 py-3 focus:border-emerald-500 outline-none ${
+                    errors.organization
+                      ? "border-red-500"
+                      : "border-neutral-800"
+                  }`}
+                />
+                {errors.organization && (
+                  <p className="text-red-500 text-sm mt-1">
+                    {errors.organization}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder="Work email"
+                className={`w-full bg-neutral-900 border rounded-xl px-4 py-3 focus:border-emerald-500 outline-none ${
+                  errors.email ? "border-red-500" : "border-neutral-800"
+                }`}
+              />
+              {errors.email && (
+                <p className="text-red-500 text-sm mt-1">{errors.email}</p>
+              )}
+            </div>
+
+            <div className="space-y-4">
+              {/* Password Field */}
+              <div>
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    onFocus={() => setShowInstructions(true)}
+                    onBlur={() => setShowInstructions(false)}
+                    placeholder="Password"
+                    className={`w-full bg-neutral-900 border rounded-xl px-4 py-3 focus:border-emerald-500 outline-none pr-12 ${
+                      errors.password ? "border-red-500" : "border-neutral-800"
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-neutral-400 hover:text-white transition-colors"
+                    onClick={togglePasswordVisibility}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="w-5 h-5" />
+                    ) : (
+                      <Eye className="w-5 h-5" />
+                    )}
+                  </button>
+                </div>
+                {errors.password && (
+                  <p className="text-red-500 text-sm mt-1">{errors.password}</p>
+                )}
+              </div>
+
+              {/* Confirm Password Field */}
+              <div>
+                <div className="relative">
+                  <input
+                    type={showConfirmPassword ? "text" : "password"}
+                    name="confirmPassword"
+                    value={formData.confirmPassword}
+                    onChange={handleChange}
+                    placeholder="Confirm Password"
+                    className={`w-full bg-neutral-900 border rounded-xl px-4 py-3 focus:border-emerald-500 outline-none pr-12 ${
+                      errors.confirmPassword
+                        ? "border-red-500"
+                        : "border-neutral-800"
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-neutral-400 hover:text-white transition-colors"
+                    onClick={toggleConfirmPasswordVisibility}
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff className="w-5 h-5" />
+                    ) : (
+                      <Eye className="w-5 h-5" />
+                    )}
+                  </button>
+                </div>
+                {errors.confirmPassword && (
+                  <p className="text-red-500 text-sm mt-1">
+                    {errors.confirmPassword}
+                  </p>
+                )}
               </div>
 
               {/* Password Instructions */}
@@ -133,12 +342,12 @@ export default function SignUpPage() {
                     {instructions.map((instruction, index) => {
                       const isMet =
                         index === 0
-                          ? password.length > 8
+                          ? formData.password.length > 8
                           : index === 1
-                          ? /[A-Z]/.test(password)
+                          ? /[A-Z]/.test(formData.password)
                           : index === 2
-                          ? /[0-9]/.test(password)
-                          : /[^A-Za-z0-9]/.test(password);
+                          ? /[0-9]/.test(formData.password)
+                          : /[^A-Za-z0-9]/.test(formData.password);
 
                       return (
                         <li key={index} className="flex items-center gap-2">
@@ -181,13 +390,23 @@ export default function SignUpPage() {
                   onClick={() => setShowInstructions(!showInstructions)}
                   className="text-xs cursor-pointer text-neutral-500 hover:text-emerald-500 transition-colors"
                 >
-                  {showInstructions ? "Hide tips" : "Show requirements"}
+                  {showInstructions ? "Hide requirements" : "Show requirements"}
                 </button>
               </div>
             </div>
 
-            <button className="w-full bg-emerald-500 text-black py-4 rounded-xl font-bold hover:bg-emerald-400 transition-all flex items-center justify-center gap-2 mt-4">
-              Create My Account <ArrowRight className="w-4 h-4" />
+            <button
+              type="submit"
+              disabled={isSigningUp}
+              className="w-full bg-emerald-500 text-black py-4 rounded-xl font-bold hover:bg-emerald-400 transition-all flex items-center justify-center gap-2 mt-4 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isSigningUp ? (
+                "Creating Account..."
+              ) : (
+                <>
+                  Create My Account <ArrowRight className="w-4 h-4" />
+                </>
+              )}
             </button>
           </form>
 

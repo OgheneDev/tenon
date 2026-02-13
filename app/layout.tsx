@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 import Background from "./components/layout/Background";
+import ClientLayout from "./components/layout/ClientLayout";
+import { ToastContainer } from "./components/ui/ToastContainer";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -22,11 +24,13 @@ export default function RootLayout({
   return (
     <html lang="en" className="bg-black">
       <body className={`${poppins.className} font-sans antialiased`}>
-        {/* Global Background UI */}
-        <Background />
-
-        {/* Main Content */}
-        <div className="relative z-10">{children}</div>
+        <ClientLayout>
+          <Background />
+          <div className="relative z-10">
+            {children}
+            <ToastContainer />
+          </div>
+        </ClientLayout>
       </body>
     </html>
   );
