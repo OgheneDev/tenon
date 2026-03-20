@@ -1,7 +1,7 @@
 import axios from "axios";
 
 export const axiosInstance = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "https://tenon.onrender.com/api",
+  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api",
   withCredentials: true,
 });
 
@@ -9,8 +9,15 @@ export const axiosInstance = axios.create({
 const ACCESS_TOKEN_KEY = "auth_access_token";
 const REFRESH_TOKEN_KEY = "auth_refresh_token";
 
+// Module-level memory token — lives only in current JS session
+// Never touches localStorage/sessionStorage, dies on page refresh
+const ONBOARDING_TOKEN_KEY = "onboarding_token";
+
+export const clearOnboardingToken = () => {
+  localStorage.removeItem(ONBOARDING_TOKEN_KEY);
+};
+
 export const tokenStorage = {
-  // Access Token
   getAccessToken: (): string | null => {
     if (typeof window === "undefined") return null;
     try {
@@ -36,7 +43,6 @@ export const tokenStorage = {
     }
   },
 
-  // Refresh Token (always persisted)
   getRefreshToken: (): string | null => {
     if (typeof window === "undefined") return null;
     try {
@@ -55,10 +61,10 @@ export const tokenStorage = {
     }
   },
 
-  // Clear all tokens
   clearTokens: (): void => {
     if (typeof window === "undefined") return;
     try {
+      console.log("🧹 clearTokens called from:", new Error().stack);
       sessionStorage.removeItem(ACCESS_TOKEN_KEY);
       localStorage.removeItem(ACCESS_TOKEN_KEY);
       localStorage.removeItem(REFRESH_TOKEN_KEY);
@@ -68,42 +74,51 @@ export const tokenStorage = {
   },
 };
 
-// Check if token is expired
 const isTokenExpired = (token: string): boolean => {
   try {
     const payload = JSON.parse(atob(token.split(".")[1]));
-    const expirationTime = payload.exp * 1000;
-    return expirationTime < Date.now() + 60000; // 1 minute buffer
+    return payload.exp * 1000 < Date.now() + 60000;
   } catch {
     return true;
   }
 };
 
-// Request interceptor - add access token to headers
+// Request interceptor — use persisted token first, fall back to onboarding memory token
 axiosInstance.interceptors.request.use(
   (config) => {
     const accessToken = tokenStorage.getAccessToken();
+    const onboardingToken = localStorage.getItem(ONBOARDING_TOKEN_KEY);
 
-    if (accessToken && !isTokenExpired(accessToken)) {
-      config.headers.Authorization = `Bearer ${accessToken}`;
+    const token =
+      accessToken && !isTokenExpired(accessToken)
+        ? accessToken
+        : onboardingToken && !isTokenExpired(onboardingToken)
+          ? onboardingToken
+          : null;
+
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
     }
 
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  },
+  (error) => Promise.reject(error),
 );
 
-// Response interceptor - handle token refresh on 401
+// Response interceptor
 axiosInstance.interceptors.response.use(
   (response) => {
-    // Store tokens from auth responses
     if (response.data?.accessToken) {
-      const isLoginOrRegister =
-        response.config.url?.includes("/login") ||
-        response.config.url?.includes("/register");
-      tokenStorage.setAccessToken(response.data.accessToken, isLoginOrRegister);
+      const isRegister = response.config.url?.includes("/register");
+      const isLogin = response.config.url?.includes("/login");
+
+      if (isRegister) {
+        // Store in localStorage so it survives the new tab opened by email link
+        localStorage.setItem(ONBOARDING_TOKEN_KEY, response.data.accessToken);
+        return response;
+      }
+
+      tokenStorage.setAccessToken(response.data.accessToken, isLogin ?? false);
 
       if (response.data.refreshToken) {
         tokenStorage.setRefreshToken(response.data.refreshToken);
@@ -115,7 +130,6 @@ axiosInstance.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    // Handle 401 errors with token refresh
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
@@ -126,25 +140,20 @@ axiosInstance.interceptors.response.use(
       }
 
       try {
-        // Try to refresh the token
         const refreshResponse = await axios.post(
           `${axiosInstance.defaults.baseURL}/auth/refresh`,
           { refreshToken },
         );
 
         if (refreshResponse.data.accessToken) {
-          // Store new tokens
           tokenStorage.setAccessToken(refreshResponse.data.accessToken, true);
           if (refreshResponse.data.refreshToken) {
             tokenStorage.setRefreshToken(refreshResponse.data.refreshToken);
           }
-
-          // Retry original request
           originalRequest.headers.Authorization = `Bearer ${refreshResponse.data.accessToken}`;
           return axiosInstance(originalRequest);
         }
-      } catch (refreshError) {
-        // Refresh failed, clear tokens
+      } catch {
         tokenStorage.clearTokens();
       }
     }

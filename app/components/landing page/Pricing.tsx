@@ -104,7 +104,7 @@ export default function Pricing() {
               </ul>
 
               <button
-                className={`w-full py-3 cursor-pointer rounded-xl font-bold transition ${
+                className={`w-full py-3 cursor-pointer font-semibold rounded-xl text-sm transition ${
                   tier.highlighted
                     ? "bg-emerald-500 text-black hover:bg-emerald-400"
                     : "bg-neutral-800 text-white hover:bg-neutral-700"

@@ -105,7 +105,7 @@ export default function LoginPage() {
           email: formData.email,
           password: formData.password,
         },
-        formData.rememberMe
+        formData.rememberMe,
       );
 
       showToast("Login Successful", "success");
@@ -120,7 +120,7 @@ export default function LoginPage() {
     } catch (error: any) {
       showToast(
         error?.response?.data?.message || "Failed to login. Please try again.",
-        "error"
+        "error",
       );
     }
   };
@@ -211,7 +211,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={isLoggingIn}
-            className="w-full bg-emerald-500 cursor-pointer text-black py-3 rounded-xl font-bold hover:bg-emerald-400 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full bg-emerald-500 cursor-pointer text-black py-3 rounded-xl font-medium hover:bg-emerald-400 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isLoggingIn ? (
               "Signing In..."

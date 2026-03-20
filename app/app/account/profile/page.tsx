@@ -31,7 +31,7 @@ export default function ProfilePage() {
     } catch (error: any) {
       showToast(
         error.response?.data?.message || "Failed to update profile",
-        "error"
+        "error",
       );
     }
   };
@@ -50,9 +50,6 @@ export default function ProfilePage() {
           <div className="w-20 h-20 rounded-full bg-neutral-800 border-2 border-neutral-700 flex items-center justify-center text-2xl font-bold text-neutral-500">
             {authUser?.name.charAt(0).toUpperCase()}
           </div>
-          <button className="text-sm text-emerald-500 font-bold hover:underline">
-            Change Avatar
-          </button>
         </div>
 
         <div className="space-y-4">
@@ -87,7 +84,7 @@ export default function ProfilePage() {
           <button
             onClick={handleSave}
             disabled={isUpdating}
-            className="bg-emerald-500 cursor-pointer text-black px-6 py-2 rounded-lg font-bold text-sm"
+            className="bg-emerald-500 cursor-pointer text-black px-6 py-2 rounded-lg font-medium text-sm"
           >
             {isUpdating ? (
               <>

@@ -36,7 +36,7 @@ export default function OrganizationForm({
     } catch (error: any) {
       showToast(
         error.response?.data?.message || "Failed to update organization",
-        "error"
+        "error",
       );
     }
   };
@@ -92,7 +92,7 @@ export default function OrganizationForm({
         <button
           onClick={handleSave}
           disabled={isActionLoading}
-          className="flex items-center cursor-pointer gap-2 px-6 py-2.5 bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-sm text-black font-bold rounded-xl hover:bg-emerald-400 transition-colors"
+          className="flex items-center cursor-pointer gap-2 px-6 py-2.5 bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-sm text-black font-medium rounded-xl hover:bg-emerald-400 transition-colors"
         >
           {isActionLoading ? (
             <div className="flex gap-2 items-center">

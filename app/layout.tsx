@@ -6,9 +6,9 @@ import ClientLayout from "./components/layout/ClientLayout";
 import { ToastContainer } from "./components/ui/ToastContainer";
 
 const poppins = Poppins({
-  variable: "--font-poppins",
   subsets: ["latin"],
-  weight: "200",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-poppins",
 });
 
 export const metadata: Metadata = {

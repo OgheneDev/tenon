@@ -55,16 +55,19 @@ export interface AuthStore {
   isSendingResetEmail: boolean;
   isResettingPassword: boolean;
   isVerifyingEmail: boolean;
+  isDeletingAccount: boolean;
+  onboardingRequired: boolean;
+  orgId: string | null;
 
   // Actions
   checkAuth: () => Promise<boolean>;
   signup: (
     data: SignupData,
-    rememberMe?: boolean
+    rememberMe?: boolean,
   ) => Promise<{ user: AuthUser; organization: Organization }>;
   login: (
     data: LoginData,
-    rememberMe?: boolean
+    rememberMe?: boolean,
   ) => Promise<{ user: AuthUser; memberships: any[]; features: any }>;
   logout: () => Promise<void>;
   updateProfile: (data: UpdateProfileData) => Promise<AuthUser>;
@@ -74,4 +77,5 @@ export interface AuthStore {
   verifyEmail: (token: string) => Promise<void>;
   resendVerificationEmail: (email: string) => Promise<void>;
   clearAuth: () => void;
+  deleteAccount: (password: string) => Promise<void>;
 }

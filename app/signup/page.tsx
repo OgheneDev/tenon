@@ -2,14 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Github,
-  Chrome,
-  ShieldCheck,
-  Eye,
-  EyeOff,
-} from "lucide-react";
+import { ArrowRight, ShieldCheck, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useAuthStore, useToastStore } from "../stores";
 
 export default function SignUpPage() {
@@ -135,10 +128,7 @@ export default function SignUpPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (!validateForm()) {
-      return;
-    }
+    if (!validateForm()) return;
 
     try {
       await signup({
@@ -147,8 +137,6 @@ export default function SignUpPage() {
         email: formData.email,
         password: formData.password,
       });
-
-      showToast("Account created successfully!", "success");
 
       // Clear form
       setFormData({
@@ -159,13 +147,15 @@ export default function SignUpPage() {
         confirmPassword: "",
       });
 
-      // Redirect or show success message
-      // window.location.href = "/app";
+      // Show next steps — do NOT redirect
+      showToast(
+        "Account created! Check your email to verify your address before continuing.",
+        "success",
+      );
     } catch (error: any) {
       showToast(
-        error?.response?.data?.message ||
-          "Failed to create account. Please try again.",
-        "error"
+        error?.message || "Failed to create account. Please try again.",
+        "error",
       );
     }
   };
@@ -283,7 +273,7 @@ export default function SignUpPage() {
                   />
                   <button
                     type="button"
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-neutral-400 hover:text-white transition-colors"
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 cursor-pointer text-neutral-400 hover:text-white transition-colors"
                     onClick={togglePasswordVisibility}
                   >
                     {showPassword ? (
@@ -315,7 +305,7 @@ export default function SignUpPage() {
                   />
                   <button
                     type="button"
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-neutral-400 hover:text-white transition-colors"
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 cursor-pointer text-neutral-400 hover:text-white transition-colors"
                     onClick={toggleConfirmPasswordVisibility}
                   >
                     {showConfirmPassword ? (
@@ -344,10 +334,10 @@ export default function SignUpPage() {
                         index === 0
                           ? formData.password.length > 8
                           : index === 1
-                          ? /[A-Z]/.test(formData.password)
-                          : index === 2
-                          ? /[0-9]/.test(formData.password)
-                          : /[^A-Za-z0-9]/.test(formData.password);
+                            ? /[A-Z]/.test(formData.password)
+                            : index === 2
+                              ? /[0-9]/.test(formData.password)
+                              : /[^A-Za-z0-9]/.test(formData.password);
 
                       return (
                         <li key={index} className="flex items-center gap-2">
@@ -398,10 +388,13 @@ export default function SignUpPage() {
             <button
               type="submit"
               disabled={isSigningUp}
-              className="w-full bg-emerald-500 text-black py-4 rounded-xl font-bold hover:bg-emerald-400 transition-all flex items-center justify-center gap-2 mt-4 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full bg-emerald-500 text-black py-4 rounded-xl font-medium cursor-pointer hover:bg-emerald-400 transition-all flex items-center justify-center gap-2 mt-4 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSigningUp ? (
-                "Creating Account..."
+                <>
+                  <Loader2 className="animate-spin" />
+                  Creating Account...
+                </>
               ) : (
                 <>
                   Create My Account <ArrowRight className="w-4 h-4" />

@@ -33,7 +33,7 @@ export default function MembersHeader({
       {canInviteMembers && (
         <button
           onClick={onInviteClick}
-          className="flex items-center gap-2 cursor-pointer bg-emerald-500 text-black px-4 py-2 rounded-lg font-bold text-sm hover:bg-emerald-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex items-center gap-2 cursor-pointer bg-emerald-500 text-black px-4 py-2 rounded-lg font-medium text-sm hover:bg-emerald-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           disabled={isActionLoading}
         >
           <UserPlus className="w-4 h-4" /> Invite Member

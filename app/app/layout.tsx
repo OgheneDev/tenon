@@ -18,6 +18,7 @@ import {
   Plus,
 } from "lucide-react";
 import { useAuthStore, useOrganizationStore } from "../stores";
+import { LoadingScreen } from "../components/layout/LoadingScreen";
 
 const navigation = [
   { name: "Overview", href: "/app", icon: LayoutDashboard },
@@ -33,11 +34,11 @@ const navigation = [
   },
   {
     name: "Developer",
-    href: "/app/developer",
+    href: "/app/developer/api-keys",
     icon: Code2,
     children: [
-      { name: "API Keys", href: "/app/developer/api-keys" },
-      { name: "Webhooks", href: "/app/developer/webhooks" },
+      { name: "API keys", href: "/app/developer/api-keys" },
+      { name: "Documentation", href: "/app/developer/docs" },
     ],
   },
   {
@@ -51,21 +52,13 @@ const navigation = [
   },
   {
     name: "Billing",
-    href: "/app/billing",
+    href: "/app/billing/overview",
     icon: CreditCard,
-    children: [
-      { name: "Subscription", href: "/app/billing/overview" },
-      { name: "Billing History", href: "/app/billing/history" },
-    ],
   },
   {
     name: "Security",
-    href: "/app/security-portal",
+    href: "/app/security",
     icon: ShieldCheck,
-    children: [
-      { name: "Audit Logs", href: "/app/audit-logs" },
-      { name: "Security Metrics", href: "/app/security" },
-    ],
   },
   {
     name: "Account",
@@ -85,6 +78,7 @@ export default function DashboardLayout({
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showOrgDropdown, setShowOrgDropdown] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const pathname = usePathname();
   const { authUser } = useAuthStore();
   const {
@@ -95,8 +89,43 @@ export default function DashboardLayout({
   } = useOrganizationStore();
 
   useEffect(() => {
-    fetchUserOrganizations();
-  }, []);
+    let mounted = true;
+
+    const initializeDashboard = async () => {
+      // Don't proceed if no auth user
+      if (!authUser) {
+        if (mounted) setIsLoading(false);
+        return;
+      }
+
+      try {
+        // Fetch organizations for the user
+        await fetchUserOrganizations();
+      } catch (error) {
+        console.error("Failed to initialize dashboard:", error);
+      } finally {
+        if (mounted) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    initializeDashboard();
+
+    return () => {
+      mounted = false;
+    };
+  }, [authUser, fetchUserOrganizations]);
+
+  // Show loading while initializing
+  if (isLoading) {
+    return <LoadingScreen />;
+  }
+
+  // Don't render if no user (should be redirected by ClientLayout, but just in case)
+  if (!authUser) {
+    return null;
+  }
 
   return (
     <div className="flex min-h-screen bg-transparent">
@@ -135,7 +164,7 @@ export default function DashboardLayout({
             >
               <div className="flex items-center gap-2 truncate">
                 <div className="w-6 h-6 rounded bg-emerald-500 shrink-0 flex items-center justify-center text-[10px] font-bold text-black uppercase">
-                  {organization?.name.substring(0, 2) || "O"}
+                  {organization?.name ? organization.name.substring(0, 2) : "O"}
                 </div>
                 <span className="text-sm font-bold text-white truncate">
                   {organization?.name || "Select Org"}
@@ -198,7 +227,7 @@ export default function DashboardLayout({
                 isActive = item.children.some(
                   (child) =>
                     pathname === child.href ||
-                    pathname.startsWith(child.href + "/")
+                    pathname.startsWith(child.href + "/"),
                 );
               } else {
                 // For items without children, check exact match or starts with
@@ -252,14 +281,23 @@ export default function DashboardLayout({
 
           {/* Bottom Profile Section */}
           <div className="p-4 border-t border-neutral-800/50">
-            <button className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-rose-500/10 group transition-colors text-left">
+            <button
+              onClick={() => {
+                // Add logout functionality here
+                useAuthStore.getState().logout();
+              }}
+              className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-rose-500/10 group transition-colors text-left"
+            >
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-full bg-neutral-800 border border-neutral-700 flex items-center justify-center text-[10px] font-bold text-neutral-400">
-                  {authUser?.name.charAt(0).toUpperCase()}
+                  {authUser?.name?.charAt(0).toUpperCase() || "U"}
                 </div>
                 <div>
                   <p className="text-xs font-bold text-white leading-none">
-                    {authUser?.name}
+                    {authUser?.name || "User"}
+                  </p>
+                  <p className="text-[10px] text-neutral-500 leading-none mt-1">
+                    {authUser?.email || ""}
                   </p>
                 </div>
               </div>

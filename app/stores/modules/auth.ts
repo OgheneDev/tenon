@@ -25,31 +25,38 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   isSendingResetEmail: false,
   isResettingPassword: false,
   isVerifyingEmail: false,
+  isDeletingAccount: false,
+  onboardingRequired: false,
+  orgId: null as string | null,
 
   checkAuth: async (): Promise<boolean> => {
     try {
       set({ isCheckingAuth: true });
 
-      // Check if we have any tokens
       const accessToken = tokenStorage.getAccessToken();
       if (!accessToken) {
-        set({ isCheckingAuth: false });
+        set({ isCheckingAuth: false, authUser: null });
         return false;
       }
 
-      // Try to get user profile
       const response = await axiosInstance.get("/auth/profile");
-      console.log("User:", response);
 
       if (response.data.user) {
+        const membershipsRes = await axiosInstance.get("/organizations");
+        const orgs = membershipsRes.data.data ?? [];
+
         set({
           authUser: response.data.user,
+          memberships: orgs.map((org: any) => ({
+            organizationId: org.id,
+            role: org.userRole,
+          })),
           isCheckingAuth: false,
         });
         return true;
       }
 
-      set({ isCheckingAuth: false });
+      set({ isCheckingAuth: false, authUser: null });
       return false;
     } catch (error) {
       console.error("Auth check failed:", error);
@@ -67,40 +74,28 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   signup: async (data: SignupData, rememberMe: boolean = false) => {
     try {
       set({ isSigningUp: true });
-
       const response = await axiosInstance.post("/auth/register", {
         ...data,
-        rememberMe, // Pass rememberMe to server if needed
+        rememberMe,
       });
 
-      if (!response.data.accessToken || !response.data.user) {
-        throw new Error("Invalid response from server");
-      }
-
-      // Tokens are automatically stored by axios interceptor
-
-      const user: AuthUser = {
-        id: response.data.user.id,
-        email: response.data.user.email,
-        name: response.data.user.name,
-        emailVerified: response.data.user.emailVerified,
-      };
-
-      const organization: Organization = response.data.organization;
+      const orgId = response.data.organization.id;
+      localStorage.setItem("onboarding_org_id", orgId);
 
       set({
-        authUser: user,
-        organization: organization,
         isSigningUp: false,
+        onboardingRequired: true,
+        orgId,
+        authUser: null,
       });
 
-      return { user, organization };
+      return {
+        user: response.data.user,
+        organization: response.data.organization,
+      };
     } catch (error: any) {
       set({ isSigningUp: false });
-
-      // Clear tokens on signup failure
       tokenStorage.clearTokens();
-
       if (error.response?.data?.message) {
         throw new Error(error.response.data.message);
       }
@@ -120,8 +115,6 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       if (!response.data.accessToken || !response.data.user) {
         throw new Error("Invalid response from server");
       }
-
-      // Tokens are automatically stored by axios interceptor
 
       const user: AuthUser = {
         id: response.data.user.id,
@@ -144,9 +137,11 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       };
     } catch (error: any) {
       set({ isLoggingIn: false });
-
-      // Clear tokens on login failure
       tokenStorage.clearTokens();
+
+      if (error.response?.status === 402) {
+        throw new Error("SUBSCRIPTION_REQUIRED");
+      }
 
       if (error.response?.data?.message) {
         throw new Error(error.response.data.message);
@@ -157,12 +152,10 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
 
   logout: async () => {
     try {
-      // Try to call logout endpoint
       await axiosInstance.post("/auth/logout");
     } catch (error) {
       console.error("Logout API call failed:", error);
     } finally {
-      // Always clear local state
       get().clearAuth();
     }
   },
@@ -184,15 +177,10 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
         emailVerified: response.data.user.emailVerified,
       };
 
-      set({
-        authUser: user,
-        isUpdating: false,
-      });
-
+      set({ authUser: user, isUpdating: false });
       return user;
     } catch (error: any) {
       set({ isUpdating: false });
-
       if (error.response?.data?.message) {
         throw new Error(error.response.data.message);
       }
@@ -203,15 +191,11 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   changePassword: async (data: ChangePasswordData) => {
     try {
       set({ isChangingPassword: true });
-
-      const response = await axiosInstance.put("/auth/change-password", data);
-
+      const response = await axiosInstance.post("/auth/change-password", data);
       set({ isChangingPassword: false });
-
       return response.data;
     } catch (error: any) {
       set({ isChangingPassword: false });
-
       if (error.response?.data?.message) {
         throw new Error(error.response.data.message);
       }
@@ -222,15 +206,11 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   forgotPassword: async (data: ForgotPasswordData) => {
     try {
       set({ isSendingResetEmail: true });
-
       const response = await axiosInstance.post("/auth/forgot-password", data);
-
       set({ isSendingResetEmail: false });
-
       return response.data;
     } catch (error: any) {
       set({ isSendingResetEmail: false });
-
       if (error.response?.data?.message) {
         throw new Error(error.response.data.message);
       }
@@ -241,15 +221,11 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   resetPassword: async (data: ResetPasswordData) => {
     try {
       set({ isResettingPassword: true });
-
       const response = await axiosInstance.post("/auth/reset-password", data);
-
       set({ isResettingPassword: false });
-
       return response.data;
     } catch (error: any) {
       set({ isResettingPassword: false });
-
       if (error.response?.data?.message) {
         throw new Error(error.response.data.message);
       }
@@ -260,12 +236,10 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   verifyEmail: async (token: string) => {
     try {
       set({ isVerifyingEmail: true });
-
       const response = await axiosInstance.post("/auth/verify-email", {
         token,
       });
 
-      // Update user email verification status
       const currentUser = get().authUser;
       if (currentUser) {
         set({
@@ -279,7 +253,6 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       return response.data;
     } catch (error: any) {
       set({ isVerifyingEmail: false });
-
       if (error.response?.data?.message) {
         throw new Error(error.response.data.message);
       }
@@ -301,13 +274,31 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     }
   },
 
+  deleteAccount: async (password: string) => {
+    try {
+      set({ isDeletingAccount: true });
+      await axiosInstance.delete("/auth/account", { data: { password } });
+      set({ isDeletingAccount: false });
+      get().clearAuth();
+    } catch (error: any) {
+      set({ isDeletingAccount: false });
+      if (error.response?.data?.message) {
+        throw new Error(error.response.data.message);
+      }
+      throw new Error("Failed to delete account");
+    }
+  },
+
   clearAuth: () => {
     tokenStorage.clearTokens();
+    localStorage.removeItem("onboarding_org_id");
     set({
       authUser: null,
       organization: null,
       memberships: null,
       features: null,
+      onboardingRequired: false,
+      orgId: null,
     });
   },
 }));

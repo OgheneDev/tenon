@@ -59,7 +59,7 @@ export default function DangerAction({
       <button
         onClick={onClick}
         disabled={disabled}
-        className={`px-4 py-2 cursor-pointer ${styles.bg} border ${styles.border} ${styles.text} text-sm font-bold rounded-lg ${styles.hover} transition-all whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed`}
+        className={`px-4 py-2 cursor-pointer ${styles.bg} border ${styles.border} ${styles.text} text-sm font-medium rounded-lg ${styles.hover} transition-all whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed`}
       >
         {icon}
         {buttonText}
