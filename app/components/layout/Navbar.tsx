@@ -19,7 +19,7 @@ export default function Navbar() {
 
         <div className="hidden md:flex items-center gap-8">
           {["Features", "Pricing", "Docs"].map((item) => (
-            <a
+            <Link
               key={item}
               href={
                 item === "Features" || item === "Pricing"
@@ -29,7 +29,7 @@ export default function Navbar() {
               className="text-sm text-neutral-300 hover:text-emerald-400 transition-colors"
             >
               {item}
-            </a>
+            </Link>
           ))}
           <div className="h-4 w-px bg-neutral-800" />
           <Link href={"/login"}>
@@ -54,7 +54,7 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       {isOpen && (
-        <div className="md:hidden absolute top-16 w-full h-[70%] z-200 bg-black border-b border-neutral-800 p-4 space-y-5 animate-in slide-in-from-top duration-300">
+        <div className="md:hidden absolute top-16 w-full z-200 bg-black border-b border-neutral-800 p-4 space-y-5 animate-in slide-in-from-top duration-300">
           {["Features", "Pricing", "Docs"].map((item) => (
             <a
               key={item}
@@ -68,9 +68,11 @@ export default function Navbar() {
               {item}
             </a>
           ))}
-          <button className="w-full bg-emerald-500 text-black py-3 rounded-xl font-medium">
-            Get Started
-          </button>
+          <Link href={"/signup"}>
+            <button className="w-full bg-emerald-500 text-black py-3 rounded-xl font-medium">
+              Get Started
+            </button>
+          </Link>
         </div>
       )}
     </nav>
