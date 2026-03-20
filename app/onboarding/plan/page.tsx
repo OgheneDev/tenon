@@ -16,7 +16,6 @@ const PLANS = [
     features: [
       "1,000 API calls/month",
       "3 team seats",
-      "2 webhook endpoints",
       "7-day audit log retention",
       "2 API keys",
     ],
@@ -32,7 +31,6 @@ const PLANS = [
     features: [
       "50,000 API calls/month",
       "10 team seats",
-      "10 webhook endpoints",
       "90-day audit log retention",
       "10 API keys",
       "Data export",
@@ -49,7 +47,6 @@ const PLANS = [
     features: [
       "Unlimited API calls",
       "Unlimited seats",
-      "Unlimited webhooks",
       "365-day audit log retention",
       "Unlimited API keys",
       "Data export",
