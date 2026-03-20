@@ -8,7 +8,7 @@ import {
   useStripe,
   useElements,
 } from "@stripe/react-stripe-js";
-import { stripePromise } from "../../../lib/stripe";
+import { stripePromise } from "@/app/lib/stripe";
 import { useAuthStore, useToastStore } from "@/app/stores";
 import axiosInstance from "@/app/api/axios";
 import { Loader, AlertTriangle, ArrowRight } from "lucide-react";
