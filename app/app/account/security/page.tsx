@@ -227,7 +227,7 @@ export default function AccountSecurityPage() {
               !newPassword ||
               !confirmPassword
             }
-            className="bg-white text-black px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-neutral-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            className="bg-white text-black px-5 py-2.5 rounded-xl w-full justify-center cursor-pointer text-sm font-medium hover:bg-neutral-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
           >
             {isChangingPassword && (
               <Loader className="w-3.5 h-3.5 animate-spin" />
@@ -251,7 +251,7 @@ export default function AccountSecurityPage() {
           </div>
         </div>
 
-        <div className="px-6 py-6 flex items-center justify-between">
+        <div className="px-6 py-6 flex flex-col items-start  justify-between">
           <div>
             <p className="text-sm text-neutral-300">Sign out everywhere</p>
             <p className="text-xs text-neutral-600 mt-0.5">
@@ -262,7 +262,7 @@ export default function AccountSecurityPage() {
           <button
             onClick={handleLogout}
             disabled={loggingOut}
-            className="flex items-center gap-2 px-4 py-2.5 bg-neutral-900 border border-neutral-700 rounded-xl text-sm text-neutral-300 hover:border-neutral-500 hover:text-white transition-all disabled:opacity-50"
+            className="flex items-center mt-5 w-full justify-center cursor-pointer gap-2 px-4 py-2.5 bg-neutral-900 border border-neutral-700 rounded-xl text-sm text-neutral-300 hover:border-neutral-500 hover:text-white transition-all disabled:opacity-50"
           >
             {loggingOut ? (
               <Loader className="w-3.5 h-3.5 animate-spin" />
@@ -289,7 +289,7 @@ export default function AccountSecurityPage() {
         </div>
 
         <div className="px-6 py-6 space-y-4">
-          <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-col  items-start justify-between gap-4">
             <div>
               <p className="text-sm font-medium text-white">Delete account</p>
               <p className="text-xs text-neutral-500 mt-1 max-w-sm">
@@ -301,7 +301,7 @@ export default function AccountSecurityPage() {
             {!showDeleteConfirm && (
               <button
                 onClick={() => setShowDeleteConfirm(true)}
-                className="shrink-0 flex items-center gap-2 px-4 py-2.5 bg-red-500/10 border border-red-500/20 rounded-xl text-sm text-red-400 hover:bg-red-500/20 transition-all"
+                className="shrink-0 flex items-center w-full cursor-pointer justify-center gap-2 px-4 py-2.5 bg-red-500/10 border border-red-500/20 rounded-xl text-sm text-red-400 hover:bg-red-500/20 transition-all"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 Delete account
@@ -340,7 +340,7 @@ export default function AccountSecurityPage() {
                 <button
                   onClick={handleDeleteAccount}
                   disabled={isDeletingAccount || !deletePassword}
-                  className="flex items-center gap-2 px-4 py-2.5 bg-red-500 text-white rounded-xl text-sm font-bold hover:bg-red-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex items-center gap-2 px-4 py-2.5 cursor-pointer bg-red-500 text-white rounded-xl text-sm font-bold hover:bg-red-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isDeletingAccount && (
                     <Loader className="w-3.5 h-3.5 animate-spin" />
@@ -353,7 +353,7 @@ export default function AccountSecurityPage() {
                     setDeletePassword("");
                     setDeleteError("");
                   }}
-                  className="px-4 py-2.5 text-sm text-neutral-500 hover:text-white transition-colors"
+                  className="px-4 py-2.5 text-sm text-neutral-500 cursor-pointer hover:text-white transition-colors"
                 >
                   Cancel
                 </button>

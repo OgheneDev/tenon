@@ -20,7 +20,6 @@ export default function OrganizationForm({
     slug: organization.slug,
   });
 
-  // Update form when organization changes
   useEffect(() => {
     setFormData({
       name: organization.name,
@@ -44,7 +43,8 @@ export default function OrganizationForm({
   const isOwner = organization.userRole === "owner";
 
   return (
-    <section className="space-y-6 max-w-2xl">
+    /* Added w-full and px-4 to ensure it doesn't hug screen edges on mobile */
+    <section className="space-y-6 max-w-2xl w-full px-4 sm:px-0">
       <div className="space-y-4">
         <div className="space-y-2">
           <label className="text-sm font-medium text-neutral-400">
@@ -64,8 +64,11 @@ export default function OrganizationForm({
           <label className="text-sm font-medium text-neutral-400">
             Organization Slug
           </label>
-          <div className="flex">
-            <span className="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-neutral-800 bg-black text-neutral-500 text-sm font-mono">
+          {/* Changed: Stacked on mobile (flex-col), horizontal on tablet+ (sm:flex-row).
+              Added overflow-hidden and min-w-0 to prevent text-break issues.
+          */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center min-w-0">
+            <span className="inline-flex items-center px-3 py-2.5 sm:py-0 rounded-t-xl sm:rounded-t-none sm:rounded-l-xl border border-neutral-800 bg-black text-neutral-500 text-sm font-mono whitespace-nowrap">
               tenon.dev/
             </span>
             <input
@@ -76,10 +79,10 @@ export default function OrganizationForm({
               }
               placeholder="acme-corp"
               disabled={!isOwner}
-              className="flex-1 bg-neutral-900/50 border border-neutral-800 rounded-r-xl px-4 py-2.5 text-white outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 bg-neutral-900/50 border border-t-0 sm:border-t sm:border-l-0 border-neutral-800 rounded-b-xl sm:rounded-b-none sm:rounded-r-xl px-4 py-2.5 text-white outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed min-w-0"
             />
           </div>
-          <p className="text-[10px] text-neutral-600 uppercase font-bold tracking-wider">
+          <p className="text-[10px] text-neutral-600 uppercase font-bold tracking-wider break-all">
             Org ID:{" "}
             <span className="font-mono text-neutral-500">
               {organization.id}
@@ -92,7 +95,8 @@ export default function OrganizationForm({
         <button
           onClick={handleSave}
           disabled={isActionLoading}
-          className="flex items-center cursor-pointer gap-2 px-6 py-2.5 bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-sm text-black font-medium rounded-xl hover:bg-emerald-400 transition-colors"
+          /* Added w-full sm:w-auto so the button is easier to tap on mobile */
+          className="w-full sm:w-auto flex justify-center items-center cursor-pointer gap-2 px-6 py-2.5 bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-sm text-black font-medium rounded-xl hover:bg-emerald-400 transition-colors"
         >
           {isActionLoading ? (
             <div className="flex gap-2 items-center">

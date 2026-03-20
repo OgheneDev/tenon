@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useAuthStore, useToastStore } from "../stores";
-import { ChevronRight, Eye, EyeOff } from "lucide-react";
+import { ChevronRight, Eye, EyeOff, Loader2 } from "lucide-react";
 
 export default function LoginPage() {
   const [formData, setFormData] = useState({
@@ -214,7 +214,10 @@ export default function LoginPage() {
             className="w-full bg-emerald-500 cursor-pointer text-black py-3 rounded-xl font-medium hover:bg-emerald-400 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isLoggingIn ? (
-              "Signing In..."
+              <>
+                <Loader2 className="animate-spin w-4 h-4" />
+                Signing In...
+              </>
             ) : (
               <>
                 Sign In <ChevronRight className="w-4 h-4" />

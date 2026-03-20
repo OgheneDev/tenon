@@ -31,13 +31,13 @@ export default function Hero() {
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center mb-20">
           <Link href={"/signup"}>
-            <button className="bg-emerald-500 font-semibold cursor-pointer text-black px-8 py-4 rounded-xl hover:bg-emerald-400 transition-all  flex items-center justify-center text-sm gap-2 group shadow-lg shadow-emerald-500/20">
+            <button className="bg-emerald-500 w-full justify-center font-semibold cursor-pointer text-black px-8 py-4 rounded-xl hover:bg-emerald-400 transition-all  flex items-center text-sm gap-2 group shadow-lg shadow-emerald-500/20">
               Get Started
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </button>
           </Link>
           <Link href={"/docs"}>
-            <button className="bg-neutral-900 font-semibold border cursor-pointer border-neutral-800 text-white px-8 py-4 rounded-xl hover:border-neutral-600 transition-all text-sm">
+            <button className="bg-neutral-900 w-full text-center font-semibold border cursor-pointer border-neutral-800 text-white px-8 py-4 rounded-xl hover:border-neutral-600 transition-all text-sm">
               View Documentation
             </button>
           </Link>

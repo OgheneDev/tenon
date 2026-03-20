@@ -281,13 +281,7 @@ export default function DashboardLayout({
 
           {/* Bottom Profile Section */}
           <div className="p-4 border-t border-neutral-800/50">
-            <button
-              onClick={() => {
-                // Add logout functionality here
-                useAuthStore.getState().logout();
-              }}
-              className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-rose-500/10 group transition-colors text-left"
-            >
+            <button className="w-full flex items-center justify-between p-2 rounded-lg group transition-colors text-left">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-full bg-neutral-800 border border-neutral-700 flex items-center justify-center text-[10px] font-bold text-neutral-400">
                   {authUser?.name?.charAt(0).toUpperCase() || "U"}
