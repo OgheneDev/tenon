@@ -22,8 +22,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="bg-black">
-      <body className={`${poppins.className} font-sans antialiased`}>
+    <html lang="en" className="dark">
+      <body className={`${poppins.className} font-sans antialiased bg-black`}>
         <ClientLayout>
           <Background />
           <div className="relative z-10">
